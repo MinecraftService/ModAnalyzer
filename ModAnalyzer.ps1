@@ -1,18 +1,21 @@
-# ModAnalyzer - avvio con PowerShell
+# ModAnalyzer v2.0 - avvio con PowerShell
 #
 # Uso (PowerShell):
 #   irm https://raw.githubusercontent.com/MinecraftService/ModAnalyzer/main/ModAnalyzer.ps1 | iex
 #
-# Lo script usa ModAnalyzer.exe se e' nella stessa cartella, altrimenti lo
-# scarica dal repo GitHub (o dalla release) in %TEMP%\ModAnalyzer e lo avvia.
+# Lo script usa ModAnalyzer.exe se e' nella stessa cartella. Altrimenti scarica
+# ModAnalyzer.rar (la cartella ANALYZER completa: exe, scanner, template) in
+# %TEMP%\ModAnalyzer, lo estrae e avvia ModAnalyzer.exe.
 
 $ErrorActionPreference = 'Stop'
 
 $repo = 'MinecraftService/ModAnalyzer'
 $raw = "https://raw.githubusercontent.com/$repo/main"
-$rel = "https://github.com/$repo/releases/latest/download/ModAnalyzer.exe"
+$relBase = "https://github.com/$repo/releases/latest/download"
 $dir = Join-Path $env:TEMP 'ModAnalyzer'
-$exe = Join-Path $dir 'ModAnalyzer.exe'
+$rar = Join-Path $dir 'ModAnalyzer.rar'
+$pkg = Join-Path $dir 'ANALYZER'
+$exe = Join-Path $pkg 'ModAnalyzer.exe'
 
 # Se lo script si trova in una cartella con ModAnalyzer.exe, usa quello locale.
 $localExe = $null
@@ -31,45 +34,56 @@ if ($localExe) {
 
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
-# Controlla se serve scaricare: il file manca oppure la dimensione sul repo e' diversa.
+# Controlla se serve scaricare: il pacchetto manca oppure la dimensione sul repo e' diversa.
 $needDownload = $true
-$url = "$raw/ModAnalyzer.exe"
+$url = "$raw/ModAnalyzer.rar"
 try {
     $head = Invoke-WebRequest -Uri $url -Method Head -UseBasicParsing
-    if (Test-Path -LiteralPath $exe) {
+    if ((Test-Path -LiteralPath $rar) -and (Test-Path -LiteralPath $exe)) {
         $remoteLen = 0
         try { $remoteLen = [int64]($head.Headers['Content-Length'] | Select-Object -First 1) } catch { }
-        $localLen = (Get-Item -LiteralPath $exe).Length
+        $localLen = (Get-Item -LiteralPath $rar).Length
         if ($remoteLen -gt 0 -and $remoteLen -eq $localLen) { $needDownload = $false }
     }
 } catch { }
 
 if ($needDownload) {
-    Write-Host 'Download di ModAnalyzer.exe...'
+    Write-Host 'Download di ModAnalyzer.rar...'
     $ok = $false
-    foreach ($src in @($url, $rel)) {
+    foreach ($src in @($url, "$relBase/ModAnalyzer.rar")) {
         try {
-            Invoke-WebRequest -Uri $src -OutFile "$exe.download" -UseBasicParsing
+            Invoke-WebRequest -Uri $src -OutFile "$rar.download" -UseBasicParsing
             $ok = $true
             break
         } catch { }
     }
-    if (-not $ok) {
-        # Fallback: scarica il pacchetto dal repo ed estrae ModAnalyzer.exe.
-        Write-Host 'Scarico il pacchetto ModAnalyzer.rar...'
-        $rar = Join-Path $dir 'ModAnalyzer.rar'
-        Invoke-WebRequest -Uri "$raw/ModAnalyzer.rar" -OutFile $rar -UseBasicParsing
-        $out = Join-Path $dir 'pkg'
-        if (Test-Path -LiteralPath $out) { Remove-Item -Recurse -Force -LiteralPath $out }
-        New-Item -ItemType Directory -Force -Path $out | Out-Null
-        & "$env:SystemRoot\System32\tar.exe" -xf $rar -C $out
-        $found = Get-ChildItem -LiteralPath $out -Recurse -Filter 'ModAnalyzer.exe' -ErrorAction SilentlyContinue |
-                 Sort-Object Length -Descending | Select-Object -First 1
-        if (-not $found) { throw 'ModAnalyzer.exe non trovato nel pacchetto scaricato.' }
-        Copy-Item -Force -LiteralPath $found.FullName -Destination "$exe.download"
+
+    if ($ok) {
+        Move-Item -Force -LiteralPath "$rar.download" -Destination $rar
+        if (Test-Path -LiteralPath $pkg) { Remove-Item -Recurse -Force -LiteralPath $pkg }
+        & "$env:SystemRoot\System32\tar.exe" -xf $rar -C $dir
+        if (-not (Test-Path -LiteralPath $exe)) {
+            $found = Get-ChildItem -LiteralPath $dir -Recurse -Filter 'ModAnalyzer.exe' -ErrorAction SilentlyContinue |
+                     Sort-Object Length -Descending | Select-Object -First 1
+            if (-not $found) { throw 'ModAnalyzer.exe non trovato nel pacchetto scaricato.' }
+            $exe = $found.FullName
+        }
+    } else {
+        # Fallback: scarica solo l'eseguibile.
+        Write-Host 'Download di ModAnalyzer.exe...'
+        New-Item -ItemType Directory -Force -Path $pkg | Out-Null
+        $ok = $false
+        foreach ($src in @("$raw/ModAnalyzer.exe", "$relBase/ModAnalyzer.exe")) {
+            try {
+                Invoke-WebRequest -Uri $src -OutFile "$exe.download" -UseBasicParsing
+                $ok = $true
+                break
+            } catch { }
+        }
+        if (-not $ok) { throw 'Download non riuscito: controlla la connessione o scarica ModAnalyzer.rar dal repo.' }
+        Move-Item -Force -LiteralPath "$exe.download" -Destination $exe
     }
-    Move-Item -Force -LiteralPath "$exe.download" -Destination $exe
 }
 
 Write-Host 'Avvio ModAnalyzer.exe...'
-Start-Process -FilePath $exe -WorkingDirectory $dir -Wait
+Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) -Wait
