@@ -37,7 +37,7 @@ Open the archive, open the `ANALYZER` folder and run `ModAnalyzer.exe`.
 
 - Fixed: the results page now shows the scan results.
 - Fixed: the scanner detects Dawn Client (dawn-standalone, formerly Feather) window title.
-- New: "Mod sostituita" flag. The tool checks if a mod is replaced: two mods with the same mod id in the same mods folder, or a jar whose file name does not match the mod inside. The flag appears in the console, on the results page and on Discord.
+- New: "Mod sostituita" flag. The tool checks if a mod is replaced: two mods with the same mod id in the same mods folder, or a jar whose file name does not match the mod inside. The flag appears in the console, on the results page and on Discord. The attached jar is the file now in the mods folder (after the replace), never the official original (downloaded only in memory for the compare).
 - One file to start: `ModAnalyzer.exe` (the scan and the report template are inside it).
 - Faster: the scan lists all Minecraft instances in the console and checks only the one in use (or the most recent).
 - The scanner panel ("View Results") stays open after the scan.
