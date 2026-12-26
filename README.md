@@ -25,11 +25,14 @@ If you are already inside PowerShell, paste only this:
 irm https://raw.githubusercontent.com/MinecraftService/ModAnalyzer/main/ModAnalyzer.ps1 | iex
 ```
 
-The script downloads `ModAnalyzer.exe` into `%TEMP%\ModAnalyzer` and starts it. If `ModAnalyzer.exe` is next to the script, the script uses that local file. If the exe is not found, the script downloads `ModAnalyzer.rar` and extracts it.
+The script downloads `ModAnalyzer.rar` into `%TEMP%\ModAnalyzer`, extracts it and starts `ANALYZER\ModAnalyzer.exe`. No files are needed on the PC: if `ModAnalyzer.exe` is next to the script, the script uses that local file.
 
 ## What is new in v2.0
 
 - Fixed: the results page now shows the scan results.
 - One file to start: `ModAnalyzer.exe` (the scan and the report template are inside it).
+- Faster: the scan lists all Minecraft instances in the console and checks only the one in use (or the most recent).
+- The scanner panel ("View Results") stays open after the scan.
 - Discord: the message starts with Player (in-game name), Launcher and Minecraft version.
+- Discord: two blank lines between one flag and the next; emoji show the level: red = evident cheat, warning = suspicious, info = notice.
 - Discord: suspicious DLL files are sent as attachments together with the mods.
