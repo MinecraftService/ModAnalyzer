@@ -3,12 +3,14 @@
 # Uso (PowerShell):
 #   irm https://raw.githubusercontent.com/MinecraftService/ModAnalyzer/main/ModAnalyzer.ps1 | iex
 #
-# Lo script scarica ModAnalyzer.exe dal repo GitHub (se manca o se c'e' una
-# versione piu' nuova), lo salva in %TEMP%\ModAnalyzer e lo avvia.
+# Lo script usa ModAnalyzer.exe se e' nella stessa cartella, altrimenti lo
+# scarica dal repo GitHub (o dalla release) in %TEMP%\ModAnalyzer e lo avvia.
 
 $ErrorActionPreference = 'Stop'
 
-$raw = 'https://raw.githubusercontent.com/MinecraftService/ModAnalyzer/main'
+$repo = 'MinecraftService/ModAnalyzer'
+$raw = "https://raw.githubusercontent.com/$repo/main"
+$rel = "https://github.com/$repo/releases/latest/download/ModAnalyzer.exe"
 $dir = Join-Path $env:TEMP 'ModAnalyzer'
 $exe = Join-Path $dir 'ModAnalyzer.exe'
 
@@ -44,9 +46,15 @@ try {
 
 if ($needDownload) {
     Write-Host 'Download di ModAnalyzer.exe...'
-    try {
-        Invoke-WebRequest -Uri $url -OutFile "$exe.download" -UseBasicParsing
-    } catch {
+    $ok = $false
+    foreach ($src in @($url, $rel)) {
+        try {
+            Invoke-WebRequest -Uri $src -OutFile "$exe.download" -UseBasicParsing
+            $ok = $true
+            break
+        } catch { }
+    }
+    if (-not $ok) {
         # Fallback: scarica il pacchetto dal repo ed estrae ModAnalyzer.exe.
         Write-Host 'Scarico il pacchetto ModAnalyzer.rar...'
         $rar = Join-Path $dir 'ModAnalyzer.rar'
