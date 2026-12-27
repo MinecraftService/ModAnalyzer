@@ -34,11 +34,13 @@ Open the archive, open the `ANALYZER` folder and run `ModAnalyzer.exe`.
 
 ## What is new in v2.0
 
-- New: mods are sent through a public link (gofile.io, tmpfiles.org as backup). The link arrives on Discord through the webhook in a separate message "Locker - link mod (N)". The size of the mods no longer exceeds the webhook limits. If the upload fails, the jar is attached directly (max 10 files, about 9.5 MB).
-- New: "Mod non verificata da Modrinth" (unknown) flag. The scanner flags mods that Modrinth does not verify: hash not official and project not found on Modrinth (or compare time exceeded). The flag appears in the console, on the results page and on Discord; the jar is sent through a link.
-- New: cheat strings and classes taken from the cheats in `tuttiicheat` (Ixeris, PlayerHealthIndicators, exordium, indium, player-animation-lib with the CreativeCore/CreativeNetwork client) are searched inside all player mods. If one is found, the scanner flags the mod as "Mod cheat rilevata" in the console, on the results page and on Discord.
+- New: scanner flags a mod ONLY for these cheat functions: triggerbot (doAttack or tick/onTick), aimassist, shieldbreaker, hitflick (kb displacement). Other old signatures (known clients, Critical, selfdestruct, closestPlayer, code strings, camouflage, Base62/XOR) no longer flag. Base64 stays a cheat flag.
+- New: ALL mods of the mods folder are uploaded to one public gofile.io folder. Discord receives the folder link in a separate message "Locker - link mod". If the folder upload fails, flagged mods use single links (gofile.io, then tmpfiles.org), then attachments (max 10 files, about 9.5 MB).
+- New: two separate sections in the left sidebar: "Mod unknown" (mods not verified by Modrinth) and "Mod replacate" (mods added to the mods folder after Minecraft start).
+- New: "Mod sostituita" (replaced) flag: a mod is replaced ONLY when its .jar is added to the mods folder after the start of the running Minecraft process (creation or last write time after game start). No other criteria are used.
+- New: "Mod non verificata da Modrinth" (unknown) flag. The scanner flags mods that Modrinth does not verify: hash not official and project not found on Modrinth (or compare time exceeded). The flag appears in the console, on the results page and on Discord.
+- New: any Base64 use is always a cheat flag (Rilevamento, "Mod cheat rilevata").
 - Fixed: the scanner detects Dawn Client (dawn-standalone, formerly Feather) window title.
-- New: "Mod sostituita" flag. The tool checks if a mod is replaced: two mods with the same mod id in the same mods folder, or a jar whose file name does not match the mod inside. The flag appears in the console, on the results page and on Discord. The attached jar is the file now in the mods folder (after the replace), never the official original.
 - Fixed: the results page now shows the scan results.
 - One file to start: `ModAnalyzer.exe` (the scan and the report template are inside it).
 - Faster: the scan lists all Minecraft instances in the console and checks only the one in use (or the most recent).
@@ -46,4 +48,4 @@ Open the archive, open the `ANALYZER` folder and run `ModAnalyzer.exe`.
 - PowerShell start now uses a ZIP package (works on every Windows, no external unrar needed).
 - Discord: the message starts with Player (in-game name), Launcher and Minecraft version.
 - Discord: two blank lines between one flag and the next; emoji show the level: red = evident cheat, warning = suspicious, info = notice.
-- Discord: suspicious DLL files are sent as attachments together with the mods.
+- DLL: DLL files are not scanned or flagged anymore.
