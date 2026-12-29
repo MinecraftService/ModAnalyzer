@@ -34,6 +34,10 @@ Open the archive, open the `ANALYZER` folder and run `ModAnalyzer.exe`.
 
 ## What is new in v2.0
 
+- New: the scanner checks every .exe file in the mods folder (an .exe is not a mod). It flags the .exe when the name imitates a real program (discord.exe, chrome.exe, firefox.exe, msedge.exe, spotify.exe, telegram.exe, steam.exe, explorer.exe, svchost.exe, taskmgr.exe, cmd.exe, powershell.exe, notepad.exe, javaw.exe, java.exe) but the digital signature or company is missing/different, or it has a local Visual Studio PDB path, or it is inside the mods folder -> "EXE camuffato da programma vero" (Detection).
+- New: the scanner searches .exe files for the Quan Client color triggerbot strings: "Quan Client", "Triggerbot Enabled", "Triggerbot Disabled", "Target Color Selection", "Hide UI Automatically", plus support strings/APIs (imgui_impl_dx9, imgui_impl_win32, triggerbot PDB path, PostMessageW, D3D11CreateDevice, Direct3DCreate9). 1 strong string + 1 support string (or 2+ strong) -> "EXE cheat rilevato" (Detection).
+- New: the scanner checks if the .exe depends on mods. It looks for Minecraft, fabric, forge, neoforge, javaw.exe, .jar and mods in the file. The result says if the .exe works alone (no mod needed) or only with Minecraft/mods present.
+- New: any other .exe in the mods folder -> "EXE nella cartella mods" (Suspicious).
 - New: scanner flags a mod ONLY for these cheat functions: triggerbot (doAttack or tick/onTick), aimassist, shieldbreaker, hitflick (kb displacement). Other old signatures (known clients, Critical, selfdestruct, closestPlayer, code strings, camouflage, Base62/XOR) no longer flag. Base64 stays a cheat flag.
 - New: ALL mods of the mods folder are uploaded to one public gofile.io folder. Discord receives the folder link in a separate message "Locker - link mod". If the folder upload fails, flagged mods use single links (gofile.io, then tmpfiles.org), then attachments (max 10 files, about 9.5 MB).
 - New: two separate sections in the left sidebar: "Mod unknown" (mods not verified by Modrinth) and "Mod replacate" (mods added to the mods folder after Minecraft start).
